@@ -57,6 +57,60 @@ const PORT = process.env.PORT || 3000;
 const BASE_URL = process.env.BASE_URL || null;
 const REDIS_URL = process.env.REDIS_URL || null;
 const GOOGLE_SAFE_BROWSING_KEY = process.env.GOOGLE_SAFE_BROWSING_KEY || null;
+const COOKIE_SECRET = process.env.COOKIE_SECRET || crypto.randomBytes(32).toString('hex');
+
+// --- Signed Auth Cookie Helpers (for password-protected links)
+function signAuthToken(shortId, passwordHash) {
+  var exp = Date.now() + 30 * 60 * 1000;
+  var payload = Buffer.from(JSON.stringify({ s: shortId, exp: exp })).toString('base64url');
+  var sig = crypto
+    .createHmac('sha256', COOKIE_SECRET)
+    .update(payload + ':' + (passwordHash || ''))
+    .digest('base64url');
+  return payload + '.' + sig;
+}
+
+function verifyAuthToken(token, shortId, passwordHash) {
+  if (!token || typeof token !== 'string') return false;
+  var dotIdx = token.indexOf('.');
+  if (dotIdx <= 0) return false;
+  var payload = token.slice(0, dotIdx);
+  var sig = token.slice(dotIdx + 1);
+  if (!payload || !sig) return false;
+
+  var expectedSig = crypto
+    .createHmac('sha256', COOKIE_SECRET)
+    .update(payload + ':' + (passwordHash || ''))
+    .digest('base64url');
+
+  if (sig.length !== expectedSig.length) return false;
+  if (!crypto.timingSafeEqual(Buffer.from(sig, 'utf8'), Buffer.from(expectedSig, 'utf8'))) {
+    return false;
+  }
+
+  try {
+    var data = JSON.parse(Buffer.from(payload, 'base64url').toString('utf8'));
+    return data.s === shortId && typeof data.exp === 'number' && Date.now() <= data.exp;
+  } catch (e) {
+    return false;
+  }
+}
+
+function buildRedisCachePayload(doc) {
+  return JSON.stringify({
+    _id: doc._id ? String(doc._id) : null,
+    originalUrl: doc.originalUrl,
+    passwordHash: doc.passwordHash || null,
+    expiresAt: doc.expiresAt ? new Date(doc.expiresAt).toISOString() : null,
+    maxClicks: doc.maxClicks || null,
+    totalClicks: doc.totalClicks || 0,
+    webhookUrl: doc.webhookUrl || null,
+    clickThreshold: doc.clickThreshold || 0,
+    thresholdNotified: !!doc.thresholdNotified,
+    expiryNotified: !!doc.expiryNotified,
+    maxClicksNotified: !!doc.maxClicksNotified
+  });
+}
 
 // --- GeoIP (optional, silently skip if missing)
 let geoip = null;
@@ -102,11 +156,11 @@ if (MONGO_URI) {
       console.error('MongoDB connection error:', err.message);
       if (process.env.NODE_ENV !== 'test') process.exit(1);
     });
-
-  mongoose.connection.on('connected', function () { dbReady = true; });
-  mongoose.connection.on('disconnected', function () { dbReady = false; });
-  mongoose.connection.on('reconnected', function () { dbReady = true; });
 }
+
+mongoose.connection.on('connected', function () { dbReady = true; });
+mongoose.connection.on('disconnected', function () { dbReady = false; });
+mongoose.connection.on('reconnected', function () { dbReady = true; });
 
 // --- Optional Redis
 let redis = null;
@@ -427,11 +481,7 @@ async function createShortLinkRecord(params) {
   var doc = await Url.create(docData);
 
   if (redis) {
-    await redis.setex('url:' + doc.shortId, 3600, JSON.stringify({
-      originalUrl: doc.originalUrl,
-      passwordHash: doc.passwordHash || null,
-      expiresAt: doc.expiresAt ? doc.expiresAt.toISOString() : null
-    })).catch(function () {});
+    await redis.setex('url:' + doc.shortId, 3600, buildRedisCachePayload(doc)).catch(function () {});
   }
 
   return { doc: doc };
@@ -839,7 +889,9 @@ app.get('/:shortId/verify', async function (req, res) {
     if (!doc.passwordHash) return res.redirect('/' + shortId);
 
     var authCookie = req.cookies && req.cookies['auth_' + shortId];
-    if (authCookie === 'verified') return res.redirect(doc.originalUrl);
+    if (verifyAuthToken(authCookie, shortId, doc.passwordHash)) {
+      return res.redirect('/' + shortId);
+    }
 
     res.render('password', { shortId: shortId, error: null });
   } catch (err) {
@@ -859,6 +911,7 @@ app.post('/:shortId/verify', async function (req, res) {
     var password = req.body.password;
     var doc = await Url.findOne({ shortId: shortId }).lean();
     if (!doc) return res.status(404).send('Link not found');
+    if (!doc.passwordHash) return res.redirect('/' + shortId);
 
     var match = await bcrypt.compare(password || '', doc.passwordHash || '');
     if (!match) {
@@ -868,13 +921,14 @@ app.post('/:shortId/verify', async function (req, res) {
       });
     }
 
-    res.cookie('auth_' + shortId, 'verified', {
+    res.cookie('auth_' + shortId, signAuthToken(shortId, doc.passwordHash), {
       maxAge: 30 * 60 * 1000,
       httpOnly: true,
-      sameSite: 'lax'
+      sameSite: 'lax',
+      secure: req.secure
     });
 
-    return res.redirect(doc.originalUrl);
+    return res.redirect('/' + shortId);
   } catch (err) {
     console.error(err);
     res.status(500).send('Server error');
@@ -892,11 +946,15 @@ app.get('/:shortId', redirectLimiter, async function (req, res) {
   try {
     var shortId = req.params.shortId;
     var doc = null;
+    var fromCache = false;
 
     // Check Redis cache
     if (redis) {
       var cached = await redis.get('url:' + shortId);
-      if (cached) doc = JSON.parse(cached);
+      if (cached) {
+        doc = JSON.parse(cached);
+        fromCache = true;
+      }
     }
 
     // Check MongoDB
@@ -905,17 +963,11 @@ app.get('/:shortId', redirectLimiter, async function (req, res) {
       if (!doc) {
         return res.status(404).render('expired', { message: 'Link not found.' });
       }
-      if (redis) {
-        await redis.setex('url:' + shortId, 3600, JSON.stringify({
-          originalUrl: doc.originalUrl,
-          passwordHash: doc.passwordHash || null,
-          expiresAt: doc.expiresAt ? doc.expiresAt : null
-        }));
-      }
     }
 
     // Check expiry
     if (doc.expiresAt && new Date(doc.expiresAt) < new Date()) {
+      if (redis) redis.del('url:' + shortId).catch(function () {});
       if (doc.webhookUrl && !doc.expiryNotified) {
         fireWebhook(doc, 'link_expired');
         Url.updateOne({ shortId: shortId }, { expiryNotified: true }).catch(function () {});
@@ -923,8 +975,17 @@ app.get('/:shortId', redirectLimiter, async function (req, res) {
       return res.status(410).render('expired', { message: 'This link has expired.' });
     }
 
-    // Check click limit expiration
-    if (doc.maxClicks && doc.totalClicks >= doc.maxClicks) {
+    // Check click limit expiration (accounting for Redis atomic counter when enabled)
+    var currentClicks = doc.totalClicks || 0;
+    if (redis && doc.maxClicks) {
+      var cachedClicks = await redis.get('clicks:' + shortId);
+      if (cachedClicks !== null) {
+        currentClicks = Math.max(currentClicks, parseInt(cachedClicks, 10) || 0);
+      }
+    }
+
+    if (doc.maxClicks && currentClicks >= doc.maxClicks) {
+      if (redis) redis.del('url:' + shortId).catch(function () {});
       if (doc.webhookUrl && !doc.maxClicksNotified) {
         fireWebhook(doc, 'max_clicks_reached');
         Url.updateOne({ shortId: shortId }, { maxClicksNotified: true }).catch(function () {});
@@ -936,38 +997,93 @@ app.get('/:shortId', redirectLimiter, async function (req, res) {
       });
     }
 
+    // Cache valid, non-expired link in Redis
+    if (redis && !fromCache) {
+      await redis.setex('url:' + shortId, 3600, buildRedisCachePayload(doc)).catch(function () {});
+    }
+
     // Check password
     if (doc.passwordHash) {
       var authCookie = req.cookies && req.cookies['auth_' + shortId];
-      if (authCookie !== 'verified') {
+      if (!verifyAuthToken(authCookie, shortId, doc.passwordHash)) {
         return res.redirect('/' + shortId + '/verify');
+      }
+    }
+
+    // Atomically enforce maxClicks before redirecting when a click limit is set
+    if (doc.maxClicks) {
+      if (redis) {
+        await redis.set('clicks:' + shortId, currentClicks, 'EX', 3600, 'NX');
+        var newClicks = await redis.incr('clicks:' + shortId);
+        if (newClicks > doc.maxClicks) {
+          await redis.del('url:' + shortId).catch(function () {});
+          if (doc.webhookUrl && !doc.maxClicksNotified) {
+            fireWebhook(doc, 'max_clicks_reached');
+            Url.updateOne({ shortId: shortId }, { maxClicksNotified: true }).catch(function () {});
+          }
+          return res.status(410).render('expired', {
+            message: 'This link has reached its maximum click limit of ' + doc.maxClicks + ' clicks.',
+            limitReached: true,
+            maxClicks: doc.maxClicks
+          });
+        }
+      } else {
+        var limitUpdate = await Url.findOneAndUpdate(
+          { shortId: shortId, totalClicks: { $lt: doc.maxClicks } },
+          { $inc: { totalClicks: 1 } },
+          { new: true }
+        ).lean();
+        if (!limitUpdate) {
+          if (doc.webhookUrl && !doc.maxClicksNotified) {
+            fireWebhook(doc, 'max_clicks_reached');
+            Url.updateOne({ shortId: shortId }, { maxClicksNotified: true }).catch(function () {});
+          }
+          return res.status(410).render('expired', {
+            message: 'This link has reached its maximum click limit of ' + doc.maxClicks + ' clicks.',
+            limitReached: true,
+            maxClicks: doc.maxClicks
+          });
+        }
+        // MongoDB already incremented; handle notifications without double-incrementing
+        if (limitUpdate.webhookUrl && limitUpdate.clickThreshold > 0 &&
+            !limitUpdate.thresholdNotified && limitUpdate.totalClicks >= limitUpdate.clickThreshold) {
+          fireWebhook(limitUpdate, 'click_threshold_reached');
+          Url.updateOne({ shortId: shortId }, { thresholdNotified: true }).catch(function () {});
+        }
+        if (limitUpdate.webhookUrl &&
+            !limitUpdate.maxClicksNotified && limitUpdate.totalClicks >= limitUpdate.maxClicks) {
+          fireWebhook(limitUpdate, 'max_clicks_reached');
+          Url.updateOne({ shortId: shortId }, { maxClicksNotified: true }).catch(function () {});
+        }
       }
     }
 
     // Redirect
     res.redirect(302, doc.originalUrl);
 
-    // Background: increment clicks
-    Url.findOneAndUpdate(
-      { shortId: shortId },
-      { $inc: { totalClicks: 1 } },
-      { new: true }
-    ).lean().then(function (updated) {
-      if (!updated) return;
-      if (updated.webhookUrl && updated.clickThreshold > 0 &&
-          !updated.thresholdNotified && updated.totalClicks >= updated.clickThreshold) {
-        fireWebhook(updated, 'click_threshold_reached');
-        Url.updateOne({ shortId: shortId }, { thresholdNotified: true }).catch(function () {});
-      }
-      if (updated.webhookUrl && updated.maxClicks &&
-          !updated.maxClicksNotified && updated.totalClicks >= updated.maxClicks) {
-        fireWebhook(updated, 'max_clicks_reached');
-        Url.updateOne({ shortId: shortId }, { maxClicksNotified: true }).catch(function () {});
-      }
-      if (redis && updated.maxClicks && updated.totalClicks >= updated.maxClicks) {
-        redis.del('url:' + shortId).catch(function () {});
-      }
-    }).catch(function () {});
+    // Background: increment clicks (already incremented atomically above when maxClicks && !redis)
+    if (!doc.maxClicks || redis) {
+      Url.findOneAndUpdate(
+        { shortId: shortId },
+        { $inc: { totalClicks: 1 } },
+        { new: true }
+      ).lean().then(function (updated) {
+        if (!updated) return;
+        if (updated.webhookUrl && updated.clickThreshold > 0 &&
+            !updated.thresholdNotified && updated.totalClicks >= updated.clickThreshold) {
+          fireWebhook(updated, 'click_threshold_reached');
+          Url.updateOne({ shortId: shortId }, { thresholdNotified: true }).catch(function () {});
+        }
+        if (updated.webhookUrl && updated.maxClicks &&
+            !updated.maxClicksNotified && updated.totalClicks >= updated.maxClicks) {
+          fireWebhook(updated, 'max_clicks_reached');
+          Url.updateOne({ shortId: shortId }, { maxClicksNotified: true }).catch(function () {});
+        }
+        if (redis && updated.maxClicks && updated.totalClicks >= updated.maxClicks) {
+          redis.del('url:' + shortId).catch(function () {});
+        }
+      }).catch(function () {});
+    }
 
     // Background: log click event
     var ua = parseUserAgent(req.headers['user-agent']);
