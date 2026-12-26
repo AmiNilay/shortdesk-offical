@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="dark">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -9,566 +9,387 @@
   <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
   <link rel="manifest" href="/site.webmanifest">
   <meta name="theme-color" content="#10b981">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Mono:wght@300;400;500&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/css/style.css">
+  <link rel="stylesheet" href="/css/home.css">
 </head>
 <body class="home-page">
 
-  <!-- NOISE OVERLAY -->
-  <div class="noise-overlay"></div>
-
   <!-- ============ NAV ============ -->
-<%- include('partials/nav') %>
+  <%- include('partials/nav') %>
 
-  <!-- ============ HERO ============ -->
-  <section class="hero" id="hero">
-    <div class="hero-blur-1"></div>
-    <div class="hero-blur-2"></div>
-    <div class="hero-blur-3"></div>
-    <div class="hero-grid-bg"></div>
-
-    <div class="hero-inner">
-      <div class="hero-left">
-        <div class="trust-badges reveal">
-          <span class="trust-badge">&#10003; Open Source</span>
-          <span class="trust-badge">&#10003; MIT Licensed</span>
-          <span class="trust-badge">&#10003; 100% Free</span>
-        </div>
-
-        <h1 class="hero-title reveal" style="animation-delay:0.1s">
-          Short links.<br>
-          <span class="gradient-text">Big insights.</span>
-        </h1>
-
-        <p class="hero-sub reveal" style="animation-delay:0.2s">
-          Transform long URLs into clean, trackable short links with real-time analytics,
-          password protection, QR codes, and webhook notifications. Built for developers
-          who care about craft.
-        </p>
-
-        <div class="hero-actions reveal" style="animation-delay:0.3s">
-          <a href="/app" class="btn btn-primary btn-lg hero-cta-main">
-            Get Started Free
-            <span class="btn-arrow">&rarr;</span>
-          </a>
-          <a href="/dashboard" class="btn btn-ghost btn-lg">View Dashboard</a>
-        </div>
-      </div>
-
-      <div class="hero-right reveal" style="animation-delay:0.35s">
-        <!-- LIVE DEMO -->
-        <div class="live-demo glass-card" id="liveDemo">
-          <div class="live-demo-bar">
-            <span class="dot red"></span>
-            <span class="dot yellow"></span>
-            <span class="dot green"></span>
-            <span class="live-demo-title">Live Demo</span>
+  <main id="top">
+    <!-- ============ HERO ============ -->
+    <section class="hero" id="hero">
+      <div class="wrap hero-grid">
+        <div>
+          <div class="hero-meta hero-anim">
+            <span class="status-tag"><span class="live-dot" aria-hidden="true"></span> MIT &middot; Self-hostable</span>
+            <span>Node.js &middot; MongoDB &middot; Redis</span>
           </div>
-          <div class="live-demo-body">
-            <div class="demo-step demo-step-1 active" id="demoStep1">
-              <label class="demo-label">Paste any URL</label>
-              <div class="demo-input-wrap">
-                <input type="text" class="demo-input" id="demoInput"
-                       value="https://example.com/very/long/url/that/needs/shortening"
-                       readonly>
-                <button class="demo-btn" id="demoBtn" onclick="runDemo()">
-                  Shorten &rarr;
-                </button>
-              </div>
-            </div>
-            <div class="demo-step demo-step-2" id="demoStep2">
-              <div class="demo-loading">
-                <div class="demo-spinner"></div>
-                <span>Checking URL safety...</span>
-              </div>
-            </div>
-            <div class="demo-step demo-step-3" id="demoStep3">
-              <label class="demo-label">Your short link</label>
-              <div class="demo-result">
-                <div class="demo-result-url" id="demoResultUrl">https://shortdesk.app/Ab3xK9</div>
-                <button class="demo-copy-btn" id="demoCopyBtn" onclick="copyDemo()">Copy</button>
-              </div>
-              <div class="demo-qr" id="demoQr">
-                <div class="demo-qr-placeholder">
-                  <svg width="60" height="60" viewBox="0 0 60 60" fill="none">
-                    <rect width="60" height="60" rx="8" fill="var(--border)"/>
-                    <rect x="10" y="10" width="16" height="16" rx="2" fill="var(--accent)"/>
-                    <rect x="34" y="10" width="16" height="16" rx="2" fill="var(--accent)"/>
-                    <rect x="10" y="34" width="16" height="16" rx="2" fill="var(--accent)"/>
-                    <rect x="34" y="34" width="6" height="6" rx="1" fill="var(--accent)"/>
-                    <rect x="44" y="34" width="6" height="6" rx="1" fill="var(--accent)"/>
-                    <rect x="34" y="44" width="6" height="6" rx="1" fill="var(--accent)"/>
-                    <rect x="44" y="44" width="6" height="6" rx="1" fill="var(--accent)"/>
-                  </svg>
-                </div>
-                <span class="demo-qr-label">QR Generated</span>
-              </div>
-            </div>
-          </div>
-        </div>
 
-        <!-- TERMINAL -->
-        <div class="hero-terminal glass-card">
-          <div class="terminal-bar">
-            <span class="dot red"></span>
-            <span class="dot yellow"></span>
-            <span class="dot green"></span>
-            <span class="terminal-title">terminal</span>
-          </div>
-          <div class="terminal-body">
-            <div class="terminal-line">
-              <span class="t-prompt">$</span>
-              <span class="t-cmd">curl</span>
-              <span class="t-flag">-X POST</span>
-              <span class="t-url">/api/shorten</span>
-            </div>
-            <div class="terminal-line">
-              <span class="t-prompt"> </span>
-              <span class="t-dim">-d '{"url":"https://example.com"}'</span>
-            </div>
-            <div class="terminal-divider"></div>
-            <div class="terminal-line t-response">
-              <span class="t-dim">{</span>
-            </div>
-            <div class="terminal-line t-response">
-              <span class="t-key">  "shortUrl"</span>: <span class="t-val">"shortdesk.app/Ab3xK9"</span>,
-            </div>
-            <div class="terminal-line t-response">
-              <span class="t-key">  "totalClicks"</span>: <span class="t-num">0</span>,
-            </div>
-            <div class="terminal-line t-response">
-              <span class="t-key">  "hasPassword"</span>: <span class="t-num">false</span>
-            </div>
-            <div class="terminal-line t-response">
-              <span class="t-dim">}</span>
-            </div>
-            <div class="terminal-cursor"></div>
-          </div>
-        </div>
-      </div>
-    </div>
-  </section>
+          <h1 class="hero-anim hero-anim-2">Short links you actually control.</h1>
 
-  <!-- ============ FEATURES ============ -->
-  <section class="features" id="features">
-    <div class="features-inner">
-      <div class="section-header reveal-scroll">
-        <div class="section-eyebrow">Features</div>
-        <h2 class="section-title">Everything you need to manage links</h2>
-        <p class="section-sub">From creation to deep analytics. One tool, no bloat.</p>
-      </div>
-
-      <div class="features-grid">
-        <div class="feature-card feature-accent-emerald reveal-scroll" style="--reveal-delay:0.05s">
-          <div class="feature-card-glow"></div>
-          <div class="feature-icon-wrap">
-            <div class="feature-icon">&#9889;</div>
-          </div>
-          <h3>Lightning Fast Redirects</h3>
-          <p>Sub-100ms redirect with Redis caching. Base62 collision-safe codes generated at scale.</p>
-        </div>
-        <div class="feature-card feature-accent-blue reveal-scroll" style="--reveal-delay:0.1s">
-          <div class="feature-card-glow"></div>
-          <div class="feature-icon-wrap">
-            <div class="feature-icon">&#128202;</div>
-          </div>
-          <h3>Real-Time Analytics</h3>
-          <p>Click tracking with device, browser, OS, referrer, and country breakdowns. Date-range filtering built in.</p>
-        </div>
-        <div class="feature-card feature-accent-amber reveal-scroll" style="--reveal-delay:0.15s">
-          <div class="feature-card-glow"></div>
-          <div class="feature-icon-wrap">
-            <div class="feature-icon">&#128274;</div>
-          </div>
-          <h3>Password Protection</h3>
-          <p>Secure sensitive links with bcrypt-hashed passwords and session cookies. Full auth flow included.</p>
-        </div>
-        <div class="feature-card feature-accent-purple reveal-scroll" style="--reveal-delay:0.2s">
-          <div class="feature-card-glow"></div>
-          <div class="feature-icon-wrap">
-            <div class="feature-icon">&#128247;</div>
-          </div>
-          <h3>QR Code Generator</h3>
-          <p>Every short link gets an instant QR code. Download as PNG or embed via the API endpoint.</p>
-        </div>
-        <div class="feature-card feature-accent-rose reveal-scroll" style="--reveal-delay:0.25s">
-          <div class="feature-card-glow"></div>
-          <div class="feature-icon-wrap">
-            <div class="feature-icon">&#128276;</div>
-          </div>
-          <h3>Webhook Notifications</h3>
-          <p>Get notified when links hit click thresholds or expire. POST payloads to any endpoint.</p>
-        </div>
-        <div class="feature-card feature-accent-cyan reveal-scroll" style="--reveal-delay:0.3s">
-          <div class="feature-card-glow"></div>
-          <div class="feature-icon-wrap">
-            <div class="feature-icon">&#128737;</div>
-          </div>
-          <h3>Malicious URL Check</h3>
-          <p>Google Safe Browsing integration rejects known-malicious URLs before shortening. Security first.</p>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- ============ STATS ============ -->
-  <section class="stats-section" id="stats">
-    <div class="stats-inner">
-      <div class="stat-item reveal-scroll" style="--reveal-delay:0s">
-        <div class="stat-number">
-          <span class="counter-up" data-target="100" data-prefix="&lt;" data-suffix="ms">0</span>
-        </div>
-        <div class="stat-desc">Average redirect with Redis</div>
-      </div>
-      <div class="stat-divider"></div>
-      <div class="stat-item reveal-scroll" style="--reveal-delay:0.1s">
-        <div class="stat-number">
-          <span class="counter-up" data-target="50" data-prefix="" data-suffix="+">0</span>
-        </div>
-        <div class="stat-desc">Events batch-inserted per flush</div>
-      </div>
-      <div class="stat-divider"></div>
-      <div class="stat-item reveal-scroll" style="--reveal-delay:0.2s">
-        <div class="stat-number">
-          <span class="counter-up" data-target="62" data-prefix="" data-suffix="" data-sup="n">0</span>
-        </div>
-        <div class="stat-desc">Collision-safe base62 codes</div>
-      </div>
-      <div class="stat-divider"></div>
-      <div class="stat-item reveal-scroll" style="--reveal-delay:0.3s">
-        <div class="stat-number">
-          <span class="counter-down" data-from="99" data-prefix="$" data-suffix="">0</span>
-        </div>
-        <div class="stat-desc">Completely free, open source</div>
-      </div>
-    </div>
-  </section>
-
-  <!-- ============ PLATFORM SHOWCASE ============ -->
-  <section class="shorten-section" id="platform">
-    <div class="shorten-inner">
-      <div class="section-header reveal-scroll">
-        <div class="section-eyebrow">The Platform</div>
-        <h2 class="section-title">Built as a dedicated link management suite</h2>
-        <p class="section-sub">Experience a focused workspace designed for lightning-fast shortening, privacy, and full control.</p>
-      </div>
-
-      <div class="dash-card glass-card reveal-scroll" style="padding:40px 32px;text-align:center;position:relative;overflow:hidden">
-        <div style="max-width:640px;margin:0 auto">
-          <div style="display:inline-flex;align-items:center;gap:8px;padding:6px 14px;border-radius:20px;background:var(--accent-subtle);border:1px solid var(--accent-glow);color:var(--accent);font-size:12px;font-weight:600;margin-bottom:18px">
-            &#9889; Dedicated Studio &bull; Zero Registration Barrier
-          </div>
-          <h3 style="font-size:28px;font-family:var(--font-display);margin-bottom:14px;letter-spacing:-0.5px">ShortDesk Platform Studio</h3>
-          <p style="color:var(--text-muted);font-size:15px;line-height:1.7;margin-bottom:28px">
-            Configure custom slugs, lock sensitive links behind bcrypt passwords, set self-destruct timers, and generate bulk batches up to 50 URLs at once in our dedicated platform workspace.
+          <p class="hero-lead hero-anim hero-anim-3">
+            ShortDesk turns long URLs into fast, trackable routes with Redis caching,
+            bcrypt password gates, click-limit expiration, QR codes, and webhooks.
           </p>
-          <div style="display:flex;justify-content:center;gap:14px;flex-wrap:wrap">
-            <a href="/dashboard" class="btn btn-ghost btn-lg">
-              Browse Active Links &rarr;
-            </a>
+
+          <div class="hero-actions hero-anim hero-anim-3">
+            <a href="/app" class="btn btn-primary">Shorten a link in Studio</a>
+            <a href="/dashboard" class="btn btn-secondary">Browse Dashboard</a>
           </div>
+
+          <dl class="ledger-strip hero-anim hero-anim-4">
+            <div class="ledger-stat">
+              <dt>Redirect cache</dt>
+              <dd><span class="count-up" data-target="100" data-prefix="&lt;" data-suffix="ms">0ms</span> via Redis</dd>
+            </div>
+            <div class="ledger-stat">
+              <dt>Batch studio</dt>
+              <dd>Up to <span class="count-up" data-target="50">0</span> URLs</dd>
+            </div>
+            <div class="ledger-stat">
+              <dt>Analytics flush</dt>
+              <dd><span class="count-up" data-target="50" data-suffix="+">0</span> events</dd>
+            </div>
+            <div class="ledger-stat">
+              <dt>Pricing</dt>
+              <dd><span class="count-down" data-from="99" data-prefix="$">$99</span> forever</dd>
+            </div>
+          </dl>
         </div>
 
-        <!-- THREE PILLARS -->
-        <div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(220px, 1fr));gap:16px;margin-top:40px;text-align:left">
-          <div style="padding:20px;border-radius:var(--radius-sm);background:var(--input-bg);border:1px solid var(--border)">
-            <div style="color:var(--accent);font-weight:700;margin-bottom:6px">&#10003; Single &amp; Bulk Studio</div>
-            <div style="color:var(--text-muted);font-size:13px">Shorten individual custom slugs or paste up to 50 URLs in one batch.</div>
+        <!-- Interactive Shortener Workbench -->
+        <aside class="workbench hero-anim hero-anim-2" aria-label="Interactive link shortener">
+          <div class="workbench-head">
+            <h2 class="workbench-title">Try a route</h2>
+            <span class="workbench-badge">POST /api/shorten</span>
           </div>
-          <div style="padding:20px;border-radius:var(--radius-sm);background:var(--input-bg);border:1px solid var(--border)">
-            <div style="color:var(--accent);font-weight:700;margin-bottom:6px">&#10003; Password &amp; Expiry Gates</div>
-            <div style="color:var(--text-muted);font-size:13px">Client privacy with bcrypt hashing and automatic TTL expiration.</div>
+
+          <form id="homeShortenForm">
+            <div class="field">
+              <label for="homeUrl">Destination URL</label>
+              <input class="input" id="homeUrl" type="url" required
+                     value="https://example.com/releases/shortdesk-v3"
+                     placeholder="https://example.com/your-long-url">
+            </div>
+
+            <div class="field-row">
+              <div class="field">
+                <label for="homeAlias">Custom alias (optional)</label>
+                <input class="input" id="homeAlias" type="text" placeholder="launch-v3">
+              </div>
+              <div class="field">
+                <label for="homeMaxClicks">Click limit (optional)</label>
+                <input class="input" id="homeMaxClicks" type="number" min="1" placeholder="e.g. 25">
+              </div>
+            </div>
+
+            <button class="btn btn-primary workbench-submit" type="submit">Create short link</button>
+          </form>
+
+          <div class="route-output" id="routeOutput" hidden>
+            <div class="route-output-top">
+              <a class="route-url" id="outUrl" href="#" target="_blank" rel="noopener"></a>
+              <button class="copy-btn" id="copyBtn" type="button">Copy</button>
+            </div>
+            <div class="route-meta">
+              <span class="mono" id="outStatus">302 FOUND &middot; Safe Browsing OK</span>
+              <span class="mono" id="outClicks">0ms &middot; 0 clicks</span>
+            </div>
           </div>
-          <div style="padding:20px;border-radius:var(--radius-sm);background:var(--input-bg);border:1px solid var(--border)">
-            <div style="color:var(--accent);font-weight:700;margin-bottom:6px">&#10003; Webhook Automations</div>
-            <div style="color:var(--text-muted);font-size:13px">Get HTTP alerts delivered immediately upon milestone clicks or expiration.</div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ============ ROUTING CAPABILITIES TABLE ============ -->
+    <section class="section" id="capabilities">
+      <div class="wrap">
+        <div class="section-head">
+          <h2>Built like a routing table, not a marketing page.</h2>
+          <p>Every link carries explicit redirect, security, and lifecycle rules.</p>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Capability</th>
+                <th>How ShortDesk handles it</th>
+                <th>HTTP / State</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="cap-name">Cached redirects</td>
+                <td>Base62 collision-safe codes served from Redis with MongoDB fallback.</td>
+                <td><span class="http-pill http-302">302 FOUND</span></td>
+              </tr>
+              <tr>
+                <td class="cap-name">Password gate</td>
+                <td>Passwords hashed with bcrypt; verified sessions use HMAC-SHA256 signed cookies.</td>
+                <td><span class="http-pill http-401">401 /verify</span></td>
+              </tr>
+              <tr>
+                <td class="cap-name">Click &amp; TTL limits</td>
+                <td>Atomic click-limit enforcement in Redis and MongoDB, plus time-based expiration.</td>
+                <td><span class="http-pill http-410">410 GONE</span></td>
+              </tr>
+              <tr>
+                <td class="cap-name">Click analytics</td>
+                <td>Batched click logs with device, browser, OS, referrer, hashed IP, and GeoIP country.</td>
+                <td><span class="http-pill">GET /api/analytics</span></td>
+              </tr>
+              <tr>
+                <td class="cap-name">QR &amp; Bulk Studio</td>
+                <td>PNG QR codes per link and bulk shortening for up to 50 URLs at once in <span class="mono">/app</span>.</td>
+                <td><span class="http-pill">GET /:id/qr</span></td>
+              </tr>
+              <tr>
+                <td class="cap-name">Safety &amp; Webhooks</td>
+                <td>Google Safe Browsing URL check before creation; POST webhooks on thresholds or expiry.</td>
+                <td><span class="http-pill">POST webhook</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ SECURITY & LIFECYCLE ============ -->
+    <section class="section section-alt" id="platform">
+      <div class="wrap split-5-7">
+        <div>
+          <h2>Links expire when you say so.</h2>
+          <p>
+            Configure a custom slug, lock sensitive destinations behind a password,
+            or cap total redirects&mdash;no account required.
+          </p>
+          <a href="/app" class="btn btn-secondary">Configure a link in Studio</a>
+        </div>
+
+        <ul class="spec-list">
+          <li>
+            <span class="spec-key">Password protection</span>
+            <span class="spec-val">Bcrypt-hashed passwords with per-link HMAC-SHA256 signed session cookies.</span>
+          </li>
+          <li>
+            <span class="spec-key">Click-limit enforcement</span>
+            <span class="spec-val">Atomic counters stop redirects the moment <span class="mono">maxClicks</span> is reached, even under Redis caching.</span>
+          </li>
+          <li>
+            <span class="spec-key">Webhook notifications</span>
+            <span class="spec-val">Dispatches JSON payloads on <span class="mono">click_threshold_reached</span>, <span class="mono">link_expired</span>, and <span class="mono">max_clicks_reached</span>.</span>
+          </li>
+          <li>
+            <span class="spec-key">Malicious URL screening</span>
+            <span class="spec-val">Checks incoming destinations against Google Safe Browsing before storing.</span>
+          </li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- ============ API QUICKSTART ============ -->
+    <section class="section">
+      <div class="wrap">
+        <div class="section-head">
+          <h2>Automate via HTTP.</h2>
+          <p>One JSON endpoint to create, inspect, and track short links.</p>
+        </div>
+
+        <div class="api-grid">
+          <div class="code-panel">
+            <div class="code-head">
+              <span>POST /api/shorten</span>
+              <button class="copy-btn" id="copyCurlBtn" type="button">Copy curl</button>
+            </div>
+<pre><code><span class="c-dim">$</span> curl -X POST https://your-host/api/shorten \
+  -H <span class="c-str">"Content-Type: application/json"</span> \
+  -d <span class="c-str">'{"url":"https://example.com/docs","maxClicks":100}'</span>
+
+{
+  <span class="c-key">"shortId"</span>: <span class="c-str">"Ab3xK9"</span>,
+  <span class="c-key">"shortUrl"</span>: <span class="c-str">"https://your-host/Ab3xK9"</span>,
+  <span class="c-key">"maxClicks"</span>: 100,
+  <span class="c-key">"hasPassword"</span>: false
+}</code></pre>
+          </div>
+
+          <div class="endpoint-stack">
+            <div class="endpoint-row">
+              <div class="endpoint-route"><span class="endpoint-method">POST</span>/api/shorten</div>
+              <div class="endpoint-desc">Create a short link with optional alias, password, expiry, or click limit.</div>
+            </div>
+            <div class="endpoint-row">
+              <div class="endpoint-route"><span class="endpoint-method">GET</span>/api/analytics/:shortId</div>
+              <div class="endpoint-desc">Fetch click totals, referrers, devices, browsers, OS, and countries.</div>
+            </div>
+            <div class="endpoint-row">
+              <div class="endpoint-route"><span class="endpoint-method">GET</span>/:shortId/qr</div>
+              <div class="endpoint-desc">Return a ready-to-embed PNG QR code for any active link.</div>
+            </div>
           </div>
         </div>
       </div>
-    </div>
-  </section>
+    </section>
 
-  <!-- ============ CTA ============ -->
-  <section class="cta-section">
-    <div class="cta-blur-1"></div>
-    <div class="cta-inner reveal-scroll">
-      <h2 class="cta-title">Start shortening links in under 30 seconds.</h2>
-      <p class="cta-sub">
-        No signup required. Open source. Deploy anywhere.
-        Built by developers, for developers.
-      </p>
-      <div class="cta-actions">
-        <a href="/app" class="btn btn-primary btn-lg btn-glow btn-cta-scale">Get Started Free &rarr;</a>
-        <a href="https://github.com/AmiNilay/shortdesk-offical" target="_blank" class="btn btn-ghost btn-lg btn-cta-scale" rel="noopener">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" style="margin-right:4px;flex-shrink:0"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.3 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61-.546-1.385-1.335-1.755-1.335-1.755-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.605-.015 2.896-.015 3.286 0 .315.21.694.825.576C20.565 21.795 24 17.295 24 12c0-6.63-5.37-12-12-12z"/></svg>
-          View on GitHub
-        </a>
+    <!-- ============ CLOSING ACTION ============ -->
+    <section class="closing">
+      <div class="wrap closing-inner">
+        <div>
+          <h2>Ready to route your first link?</h2>
+          <p>Open the studio or self-host on Node.js, MongoDB, and optional Redis.</p>
+        </div>
+        <div class="hero-actions" style="margin-bottom:0">
+          <a href="/app" class="btn btn-primary">Open ShortDesk Studio</a>
+          <a href="/docs" class="btn btn-secondary">Read API Docs</a>
+        </div>
       </div>
-    </div>
-  </section>
+    </section>
+  </main>
 
   <!-- ============ FOOTER ============ -->
   <%- include('partials/footer') %>
 
-  <!-- ============ SCRIPTS ============ -->
   <script>
-    // ============================================================
-    //  TAB SWITCH
-    // ============================================================
-    function switchTab(name, el) {
-      document.querySelectorAll('.tab').forEach(function(t) { t.classList.remove('active'); });
-      document.querySelectorAll('.tab-content').forEach(function(t) { t.classList.remove('active'); });
-      document.getElementById('tab-' + name).classList.add('active');
-      el.classList.add('active');
+    function animateCountUp(el, target, prefix, suffix, duration) {
+      var startTime = null;
+      function frame(ts) {
+        if (!startTime) startTime = ts;
+        var progress = Math.min((ts - startTime) / duration, 1);
+        var eased = 1 - Math.pow(1 - progress, 3);
+        el.textContent = prefix + Math.floor(eased * target) + suffix;
+        if (progress < 1) {
+          requestAnimationFrame(frame);
+        } else {
+          el.textContent = prefix + target + suffix;
+        }
+      }
+      requestAnimationFrame(frame);
     }
 
-    // ============================================================
-    //  SMOOTH SCROLL — with nav-hide guard
-    // ============================================================
-    var isAnchorScroll = false;
-    var anchorTimeout = null;
-
-    document.querySelectorAll('.nav-anchor, a[href^="#"]').forEach(function(a) {
-      a.addEventListener('click', function(e) {
-        var href = this.getAttribute('href');
-        if (!href || !href.startsWith('#')) return;
-        var target = document.querySelector(href);
-        if (target) {
-          e.preventDefault();
-          isAnchorScroll = true;
-          if (anchorTimeout) clearTimeout(anchorTimeout);
-
-          // Keep nav visible during scroll
-          nav.classList.remove('hidden');
-          nav.classList.add('scrolled');
-
-          target.scrollIntoView({ behavior: 'smooth', block: 'start' });
-
-          // Unlock after scroll settles
-          anchorTimeout = setTimeout(function() {
-            isAnchorScroll = false;
-            lastScroll = window.pageYOffset;
-          }, 1200);
-
-          // Update URL without jump
-          history.pushState(null, '', href);
+    function animateCountDown(el, from, prefix, suffix, duration) {
+      var startTime = null;
+      function frame(ts) {
+        if (!startTime) startTime = ts;
+        var progress = Math.min((ts - startTime) / duration, 1);
+        var eased = 1 - Math.pow(1 - progress, 3);
+        el.textContent = prefix + Math.max(0, Math.round(from * (1 - eased))) + suffix;
+        if (progress < 1) {
+          requestAnimationFrame(frame);
+        } else {
+          el.textContent = prefix + '0' + suffix;
         }
+      }
+      requestAnimationFrame(frame);
+    }
+
+    setTimeout(function () {
+      document.querySelectorAll('.count-up').forEach(function (el) {
+        animateCountUp(
+          el,
+          parseInt(el.getAttribute('data-target'), 10),
+          el.getAttribute('data-prefix') || '',
+          el.getAttribute('data-suffix') || '',
+          1800
+        );
       });
+      document.querySelectorAll('.count-down').forEach(function (el) {
+        animateCountDown(
+          el,
+          parseInt(el.getAttribute('data-from'), 10),
+          el.getAttribute('data-prefix') || '',
+          el.getAttribute('data-suffix') || '',
+          1800
+        );
+      });
+    }, 250);
+
+    var homeForm = document.getElementById('homeShortenForm');
+    var routeOutput = document.getElementById('routeOutput');
+    var outUrl = document.getElementById('outUrl');
+    var outStatus = document.getElementById('outStatus');
+    var outClicks = document.getElementById('outClicks');
+    var copyBtn = document.getElementById('copyBtn');
+
+    homeForm.addEventListener('submit', async function (e) {
+      e.preventDefault();
+      var url = document.getElementById('homeUrl').value.trim();
+      var alias = document.getElementById('homeAlias').value.trim();
+      var maxClicks = document.getElementById('homeMaxClicks').value.trim();
+      if (!url) return;
+
+      var submitBtn = homeForm.querySelector('.workbench-submit');
+      submitBtn.disabled = true;
+      submitBtn.textContent = 'Checking URL safety...';
+      routeOutput.classList.remove('is-error');
+
+      var t0 = performance.now();
+      try {
+        var res = await fetch('/api/shorten', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            url: url,
+            customAlias: alias || undefined,
+            maxClicks: maxClicks || undefined
+          })
+        });
+        var data = await res.json();
+        var elapsedMs = Math.max(8, Math.round(performance.now() - t0));
+
+        if (!res.ok) {
+          routeOutput.classList.add('is-error');
+          outUrl.textContent = data.error || 'Could not shorten URL';
+          outUrl.removeAttribute('href');
+          outStatus.textContent = res.status + ' ERROR';
+          outClicks.textContent = elapsedMs + 'ms';
+        } else {
+          outUrl.textContent = data.shortUrl;
+          outUrl.href = data.shortUrl;
+          outStatus.textContent = data.maxClicks
+            ? ('302 FOUND \u00b7 Limit ' + data.maxClicks + ' clicks')
+            : '302 FOUND \u00b7 Safe Browsing OK';
+          animateCountUp(outClicks, elapsedMs, '', 'ms \u00b7 0 clicks', 450);
+        }
+        routeOutput.hidden = false;
+      } catch (err) {
+        routeOutput.classList.add('is-error');
+        outUrl.textContent = 'Network error. Please try again.';
+        outUrl.removeAttribute('href');
+        outStatus.textContent = 'OFFLINE';
+        outClicks.textContent = '';
+        routeOutput.hidden = false;
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.textContent = 'Create short link';
+        copyBtn.textContent = 'Copy';
+        copyBtn.classList.remove('is-copied');
+      }
     });
 
-    // ============================================================
-    //  NAV SCROLL BEHAVIOR
-    // ============================================================
-    var lastScroll = 0;
-    var nav = document.getElementById('mainNav');
-
-    window.addEventListener('scroll', function() {
-      var current = window.pageYOffset;
-
-      // Background after 40px
-      if (current > 40) {
-        nav.classList.add('scrolled');
-      } else {
-        nav.classList.remove('scrolled');
-      }
-
-      // Never hide during anchor scroll
-      if (isAnchorScroll) {
-        lastScroll = current;
-        return;
-      }
-
-      // Hide on scroll down past 300px
-      if (current > lastScroll && current > 300) {
-        nav.classList.add('hidden');
-      } else {
-        nav.classList.remove('hidden');
-      }
-
-      lastScroll = current;
-    });
-
-    // ============================================================
-    //  SCROLL REVEAL — IntersectionObserver
-    // ============================================================
-    var revealObserver = new IntersectionObserver(function(entries) {
-      entries.forEach(function(entry) {
-        if (entry.isIntersecting) {
-          var delay = entry.target.style.getPropertyValue('--reveal-delay') || '0s';
-          entry.target.style.transitionDelay = delay;
-          entry.target.classList.add('visible');
-          revealObserver.unobserve(entry.target);
-        }
-      });
-    }, { threshold: 0.1, rootMargin: '0px 0px -40px 0px' });
-
-    document.querySelectorAll('.reveal-scroll, .feature-card, .stat-item, .shorten-card').forEach(function(el) {
-      revealObserver.observe(el);
-    });
-
-    // ============================================================
-    //  COUNTER ANIMATIONS — triggered by IntersectionObserver
-    // ============================================================
-    var countersAnimated = false;
-
-    var counterObserver = new IntersectionObserver(function(entries) {
-      entries.forEach(function(entry) {
-        if (entry.isIntersecting && !countersAnimated) {
-          countersAnimated = true;
-          animateCountUp();
-          animateCountDown();
-          counterObserver.unobserve(entry.target);
-        }
-      });
-    }, { threshold: 0.3 });
-
-    var statsSection = document.querySelector('.stats-section');
-    if (statsSection) counterObserver.observe(statsSection);
-
-    // Count UP: 0 → target
-    function animateCountUp() {
-      document.querySelectorAll('.counter-up').forEach(function(el) {
-        var target = parseInt(el.getAttribute('data-target'), 10);
-        var prefix = el.getAttribute('data-prefix') || '';
-        var suffix = el.getAttribute('data-suffix') || '';
-        var sup = el.getAttribute('data-sup') || '';
-        var duration = 1600;
-        var startTime = null;
-
-        function step(timestamp) {
-          if (!startTime) startTime = timestamp;
-          var progress = Math.min((timestamp - startTime) / duration, 1);
-          // ease-out cubic
-          var eased = 1 - Math.pow(1 - progress, 3);
-          var current = Math.floor(eased * target);
-          el.innerHTML = prefix + current + suffix;
-          if (progress < 1) {
-            requestAnimationFrame(step);
-          } else {
-            // Final value
-            if (sup) {
-              el.innerHTML = prefix + target + suffix + '<sup>' + sup + '</sup>';
-            } else {
-              el.innerHTML = prefix + target + suffix;
-            }
-          }
-        }
-
-        requestAnimationFrame(step);
-      });
-    }
-
-    // Count DOWN: from → 0
-    function animateCountDown() {
-      document.querySelectorAll('.counter-down').forEach(function(el) {
-        var from = parseInt(el.getAttribute('data-from'), 10);
-        var prefix = el.getAttribute('data-prefix') || '';
-        var suffix = el.getAttribute('data-suffix') || '';
-        var duration = 1600;
-        var startTime = null;
-
-        function step(timestamp) {
-          if (!startTime) startTime = timestamp;
-          var progress = Math.min((timestamp - startTime) / duration, 1);
-          var eased = 1 - Math.pow(1 - progress, 3);
-          var current = Math.round(from - (eased * from));
-          el.innerHTML = prefix + current + suffix;
-          if (progress < 1) {
-            requestAnimationFrame(step);
-          } else {
-            el.innerHTML = prefix + '0' + suffix;
-          }
-        }
-
-        requestAnimationFrame(step);
-      });
-    }
-
-    // ============================================================
-    //  HERO PARALLAX ON MOUSE
-    // ============================================================
-    var hero = document.getElementById('hero');
-    var heroRight = document.querySelector('.hero-right');
-    if (hero && heroRight) {
-      hero.addEventListener('mousemove', function(e) {
-        var rect = hero.getBoundingClientRect();
-        var x = (e.clientX - rect.left) / rect.width - 0.5;
-        var y = (e.clientY - rect.top) / rect.height - 0.5;
-        heroRight.style.transform = 'translateY(' + (y * -10) + 'px) translateX(' + (x * 6) + 'px)';
-      });
-      hero.addEventListener('mouseleave', function() {
-        heroRight.style.transform = 'translateY(0) translateX(0)';
-      });
-    }
-
-    // ============================================================
-    //  LIVE DEMO ANIMATION
-    // ============================================================
-    var demoRunning = false;
-    function runDemo() {
-      if (demoRunning) return;
-      demoRunning = true;
-      var step1 = document.getElementById('demoStep1');
-      var step2 = document.getElementById('demoStep2');
-      var step3 = document.getElementById('demoStep3');
-
-      step1.classList.remove('active');
-      step2.classList.add('active');
-
-      setTimeout(function() {
-        step2.classList.remove('active');
-        step3.classList.add('active');
-        // Typewriter effect for result URL
-        var resultEl = document.getElementById('demoResultUrl');
-        var fullText = 'https://shortdesk.app/Ab3xK9';
-        resultEl.textContent = '';
-        var i = 0;
-        var typeInterval = setInterval(function() {
-          resultEl.textContent += fullText[i];
-          i++;
-          if (i >= fullText.length) clearInterval(typeInterval);
-        }, 35);
+    function flashCopied(btn, defaultLabel) {
+      btn.textContent = 'Copied';
+      btn.classList.add('is-copied');
+      setTimeout(function () {
+        btn.textContent = defaultLabel;
+        btn.classList.remove('is-copied');
       }, 1500);
     }
 
-    function copyDemo() {
-      var btn = document.getElementById('demoCopyBtn');
-      btn.textContent = 'Copied!';
-      btn.classList.add('copied');
-      setTimeout(function() {
-        btn.textContent = 'Copy';
-        btn.classList.remove('copied');
-      }, 2000);
-    }
+    copyBtn.addEventListener('click', function () {
+      if (navigator.clipboard && outUrl.textContent) {
+        navigator.clipboard.writeText(outUrl.textContent).catch(function () {});
+      }
+      flashCopied(copyBtn, 'Copy');
+    });
 
-    // Auto-run demo after 2.5s
-    setTimeout(function() {
-      if (!demoRunning) runDemo();
-    }, 2500);
-
-    // ============================================================
-    //  ACTIVE NAV LINK
-    // ============================================================
-    (function() {
-      var path = window.location.pathname;
-      var links = document.querySelectorAll('.nav-center a');
-      links.forEach(function(link) {
-        var href = link.getAttribute('href');
-        if (href === '/' && (path === '/' || path === '')) {
-          link.classList.add('active');
-        } else if (href !== '/' && href !== '#features' && path.startsWith(href)) {
-          link.classList.add('active');
-        }
-      });
-    })();
+    document.getElementById('copyCurlBtn').addEventListener('click', function () {
+      var cmd = 'curl -X POST https://your-host/api/shorten -H "Content-Type: application/json" -d \'{"url":"https://example.com/docs","maxClicks":100}\'';
+      if (navigator.clipboard) {
+        navigator.clipboard.writeText(cmd).catch(function () {});
+      }
+      flashCopied(this, 'Copy curl');
+    });
   </script>
-
-  <!-- BACK TO TOP -->
-  <button class="back-to-top" id="backToTop" aria-label="Back to top" title="Back to top">
-    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><polyline points="18 15 12 9 6 15"></polyline></svg>
-  </button>
-  <script src="/js/back-to-top.js" defer></script>
 </body>
 </html>
