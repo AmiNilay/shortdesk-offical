@@ -20,5 +20,6 @@ Thumbs.db
 
 # Project agent, proposal, and container configurations
 AGENTS.md
+design.md
 Dockerfile
 PROPOSAL.md
